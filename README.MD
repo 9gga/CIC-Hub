@@ -1,4 +1,4 @@
-# [🚗 OPEN CIC HUB](https://9gga.github.io)
+# [CIC Hub](https://9gga.github.io)
  
 ## **[https://9gga.github.io](https://9gga.github.io)**
  
