@@ -11,8 +11,8 @@
 body{margin:0;background:#000;color:#fff;font:16px/1.6 Saira,Arial,sans-serif}
 header,main,footer{max-width:900px;margin:auto;padding:24px}
 h1{font-size:clamp(3rem,12vw,6rem);font-style:italic;margin:40px 0 0;line-height:1}
-.stripe{height:10px;background:linear-gradient(100deg,var(--light) 33%,var(--dark) 33% 66%,var(--red) 66%)}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.stripe{position:sticky;top:0;z-index:5;height:10px;background:linear-gradient(100deg,var(--light) 33%,var(--dark) 33% 66%,var(--red) 66%)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
 article{position:relative;aspect-ratio:1;display:flex;flex-direction:column;padding:20px;border:1px solid #444;border-top:6px solid var(--light)}
 article:nth-child(3n+2){border-top-color:var(--dark)}
 article:nth-child(3n){border-top-color:var(--red)}
@@ -25,6 +25,10 @@ small{color:#bbb}
 .vote{position:relative;margin-top:auto;align-self:flex-start;color:#fff;text-decoration:none;border:2px solid var(--light);padding:6px 16px}
 .vote:hover{background:var(--light)}
 a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pic{flex:1;min-height:110px;position:relative;margin:8px 0;pointer-events:none;background:#111}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vote{margin-top:8px}
+@media (max-width:600px){header,main,footer{padding:16px}h1{margin-top:20px}article{aspect-ratio:auto;min-height:320px}}
 </style>
 </head>
 <body>
@@ -35,11 +39,27 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <p><small>Installing unofficial software can damage your head unit. Read each project’s instructions, check that your CIC is supported, and only install while parked.</small></p>
 </header>
 <main id="list" aria-live="polite">Loading projects…</main>
-<footer><small>Independent hobby site, not affiliated with BMW. All projects belong to their authors.</small></footer>
+<footer><small>Independent hobby site, not affiliated with BMW. All projects belong to their authors. Thumbs up are given on GitHub, one per account.</small></footer>
 <script>
 // Works automatically on USERNAME.github.io
 const OWNER = location.hostname.split(".")[0];
-const REPO = OWNER + "/" + location.hostname;
+const FOLDER = location.pathname.split("/")[1];
+const REPO = OWNER + "/" + (FOLDER && !FOLDER.includes(".html") ? FOLDER : location.hostname);
+
+// Star counts are saved for an hour, because GitHub limits lookups per visitor
+async function getStars(url) {
+  const repo = new URL(url).pathname.slice(1);
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem("stars-" + repo)); } catch {}
+  if (saved && Date.now() - saved.time < 3600000) return saved.stars;
+  try {
+    const r = await fetch("https://api.github.com/repos/" + repo);
+    if (!r.ok) throw 0;
+    const stars = (await r.json()).stargazers_count;
+    try { localStorage.setItem("stars-" + repo, JSON.stringify({ stars, time: Date.now() })); } catch {}
+    return stars;
+  } catch { return saved ? saved.stars : null; }
+}
 
 async function load() {
   const list = document.getElementById("list");
@@ -52,15 +72,20 @@ async function load() {
     const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100&creator=${OWNER}`);
     if (r.ok) for (const i of await r.json()) issues[i.title] = i;
   } catch {}
+  await Promise.all(plugins.map(async p => p.stars = await getStars(p.url)));
+  plugins.sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1));
   list.textContent = "";
   for (const p of plugins) {
     const box = document.createElement("article");
-    box.innerHTML = "<h2><a target='_blank' rel='noopener'></a></h2><p></p><small></small>";
+    box.innerHTML = "<h2><a target='_blank' rel='noopener'></a></h2><p></p><div class='pic'><img alt=''></div><small></small>";
+    const img = box.querySelector("img");
+    img.onerror = () => img.remove(); // empty frame until you upload a picture
+    img.src = `images/${p.id}.jpg`;
     const link = box.querySelector("a");
     link.textContent = p.name;
     link.href = p.url;
     box.querySelector("p").textContent = p.description;
-    box.querySelector("small").textContent = p.author + ". " + p.status;
+    box.querySelector("small").textContent = p.author + ". " + p.status + (p.stars === null ? "" : " ⭐ " + p.stars);
     const issue = issues[p.id];
     if (issue) {
       const vote = document.createElement("a");
