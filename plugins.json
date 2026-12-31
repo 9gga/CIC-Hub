@@ -1,0 +1,8 @@
+[
+ {"id":"cic-mmi","name":"bmw-cic-mmi","author":"wdijahah","status":"Check the supported CIC versions","description":"Apple CarPlay on the CIC HIGH head unit.","url":"https://github.com/wdijahah/bmw-cic-mmi"},
+ {"id":"androidauto","name":"bmw-cic-androidauto","author":"josemalm32","status":"Check the supported CIC versions","description":"Android Auto on the CIC HIGH head unit.","url":"https://github.com/josemalm32/bmw-cic-androidauto"},
+ {"id":"aa-carplay","name":"Android Auto + CarPlay","author":"ygoz88","status":"Fork, still in active development","description":"Android Auto and wired CarPlay as two separate plugins.","url":"https://github.com/ygoz88/bmw-cic-androidauto-carplay"},
+ {"id":"hud","name":"HUD navigation","author":"Pedro98XX","status":"Needs the CarPlay or Android Auto plugin","description":"Phone navigation in the original head-up display.","url":"https://github.com/Pedro98XX/bmw-cic-hud-carplay"},
+ {"id":"installer","name":"Head unit installer","author":"kdrcoding","status":"Windows app","description":"Installs CarPlay and Android Auto on CIC and newer head units.","url":"https://github.com/kdrcoding/bmw-headunit-carplay"},
+ {"id":"cic-apps","name":"CIC Apps","author":"NamelsMissing","status":"Beta, not tested in a car","description":"Gauges, timers and other apps with a browser-based store.","url":"https://github.com/NamelsMissing/cic-apps"}
+]
